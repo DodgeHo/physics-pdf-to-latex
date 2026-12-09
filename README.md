@@ -1,6 +1,8 @@
 # physics-pdf-to-latex
 
-> 仓库地址：https://github.com/DodgeHo/physics-pdf-to-latex
+> **国内地址（Gitee，推荐）：** https://gitee.com/asdsay/physics-pdf-to-latex
+> **技能包下载：** https://gitee.com/asdsay/physics-pdf-to-latex/releases
+> **海外镜像（GitHub）：** https://github.com/DodgeHo/physics-pdf-to-latex
 
 为 **一点物理（TapPhysics）** 服务：把**高中物理试卷 PDF**（含 docx 转出的 PDF、手机拍的扫描件）变成能**整套导入题库**的 LaTeX，同时也能把**一张题目截图**变成能直接粘贴的一道题。
 
@@ -35,6 +37,7 @@
 
 2. AI 会产出 `tex输出/桂林一模/桂林一模.tex` 和同级的 `images/`，外加一份 `_notes/桂林一模.md` 告诉你哪几题有问题。
 3. 打开软件的「整卷导入」，选那个 `.tex`，确认一下识别出来的题目列表，点导入。
+   这个页面里也放了本技能的下载入口——换台电脑、或者把技能推给别人时，不用再回这里找链接。
 
 ### 卷标题和标签怎么定
 
@@ -110,15 +113,19 @@ B. ……
 
 ## 安装
 
+> 国内网络直接用 Gitee：**https://gitee.com/asdsay/physics-pdf-to-latex/releases**（打不开 GitHub 的时候来这里，同一份代码）。
+> GitHub 是镜像，两边内容同步。
+
 ### 方式一：让 AI 自动安装（推荐）
 
 把下面这句话发给 AI，它会主动克隆 / 读取仓库并完成安装：
 
-> 到 https://github.com/DodgeHo/physics-pdf-to-latex 下载仓库，把 `physics-pdf-to-latex` 文件夹放到我的用户技能目录（`.user_skills`）。
+> 到 https://gitee.com/asdsay/physics-pdf-to-latex 下载仓库，把 `physics-pdf-to-latex` 文件夹放到我的用户技能目录（`.user_skills`）。
 
-### 方式二：手动安装
+### 方式二：手动安装（ZIP 解压，最省事）
 
-1. 打开 https://github.com/DodgeHo/physics-pdf-to-latex ，点 `Code` → `Download ZIP`（或 `git clone https://github.com/DodgeHo/physics-pdf-to-latex.git`）。
+1. 打开 https://gitee.com/asdsay/physics-pdf-to-latex/releases ，在最新版本的「下载」里取源码包（`.zip` 或 `.tar.gz`）。
+   也可以直接克隆：`git clone https://gitee.com/asdsay/physics-pdf-to-latex.git`
 2. 解压后，把整个 `physics-pdf-to-latex` 文件夹复制到你的 AI 工作区的用户技能目录：
 
    ```
@@ -126,6 +133,8 @@ B. ……
    ```
 
 3. 重启 / 新开一轮对话，技能即被识别。
+
+装好后在对话里说一句「用 physics-pdf-to-latex 把这份卷子转成 tex」，AI 就该认得这个技能了。
 
 ---
 
