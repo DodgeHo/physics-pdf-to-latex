@@ -14,7 +14,8 @@ r"""按 `references/tex-import-contract.md` 校验成稿 tex。
    质量数必须大于电荷数、同一题内同一核素不能一处写 `${}_{y}^{82}` 另一处写 `${}_{82}^{y}`；
 9. 模块名里的关键字必须真的在正文出现过（`磁场` 的题正文里找不到一个「磁」字就值得复核）；
 10. `images/` 下不该有没被引用的图；
-11. `\includegraphics` 只能出现在题干里：答案/解析段的图导入时会被静默丢掉。
+11. `\includegraphics` 只能出现在题干里：答案/解析段的图导入时会被静默丢掉；
+12. 表格 `\begin{array}` 必须整块包在 `$…$` 里，单元格里的中文必须包 `\text{}`。
 
 用法：
     python verify_tex.py <file.tex> [...]
@@ -213,6 +214,62 @@ def check_unused_images(base: pathlib.Path, rel_refs, warnings: list) -> None:
         warnings.append(f"images/ 里有 {len(unused)} 张没被引用的图：{head}")
 
 
+CJK_RE = re.compile(r"[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uff00-\uffef]+")
+
+
+def _inside_math(text: str, pos: int) -> bool:
+    """`pos` 之前有没有未闭合的 `$`（含 `$$`）或 `\\[`。"""
+    dollars = 0
+    brackets = 0
+    cursor = 0
+    while cursor < pos:
+        ch = text[cursor]
+        if ch == "\\":
+            nxt = text[cursor + 1] if cursor + 1 < len(text) else ""
+            if nxt == "[":
+                brackets += 1
+            elif nxt == "]":
+                brackets = max(0, brackets - 1)
+            cursor += 2  # `\\\\`（array 行分隔）也一起跳过
+            continue
+        if ch == "$":
+            if text.startswith("$$", cursor):
+                dollars += 1
+                cursor += 2
+                continue
+            dollars += 1
+        cursor += 1
+    return dollars % 2 == 1 or brackets > 0
+
+
+def check_arrays(text: str, problems: list) -> None:
+    """表格必须整块包在 `$…$` 里，中文单元格必须包 `\\text{}`。
+
+    软件里的正文渲染只认 `$…$`：裸 `\\begin{array}` 会被拆成「一个公式命令 + 一堆正文」，
+    卷面上就是红色的 `\\begin{array}{c|c}` 和 `&460W`。中文直接写在数学模式里，
+    KaTeX 也会报错——所以这两条都是硬伤，不是风格问题。
+    """
+    for match in re.finditer(r"\\begin\{array\}", text):
+        start = match.start()
+        end_match = re.search(r"\\end\{array\}", text[start:])
+        if not end_match:
+            problems.append("有 `\\begin{array}` 却没有配对的 `\\end{array}`")
+            continue
+        block = text[start:start + end_match.end()]
+        if not _inside_math(text, start):
+            problems.append(
+                "表格 `\\begin{array}` 没包在 `$…$` 里——软件会把公式区和正文切碎，"
+                "请整块写成 `$\\begin{array}…\\end{array}$`"
+            )
+        for run in CJK_RE.finditer(block):
+            if block[:run.start()].rstrip().endswith("\\text{"):
+                continue
+            problems.append(
+                f"表格里的中文没包 `\\text{{}}`：…{run.group(0)}… —— 数学模式直接吃汉字会渲染报错"
+            )
+            break
+
+
 def check(path: pathlib.Path, allow_v1: bool, modules, subs) -> bool:
     text = path.read_text(encoding="utf-8")
     problems = []
@@ -370,6 +427,7 @@ def check(path: pathlib.Path, allow_v1: bool, modules, subs) -> bool:
             )
 
     # ---- 6. 违禁 / 残留 ----
+    check_arrays(text, problems)
     for bad in FORBIDDEN:
         if bad in text:
             problems.append(f"出现禁用命令/环境：{bad}")

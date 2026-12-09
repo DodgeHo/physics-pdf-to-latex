@@ -18,13 +18,15 @@
 ## 表格（array）
 
 ```latex
-\begin{array}{|c|c|c|c|}
-测量序号 & B_x/\mathrm{\mu T} & B_y/\mathrm{\mu T} & B_z/\mathrm{\mu T} \\
+$\begin{array}{|c|c|c|c|}
+\text{测量序号} & B_x/\mathrm{\mu T} & B_y/\mathrm{\mu T} & B_z/\mathrm{\mu T} \\
 1 & 0 & 21 & -45 \\
 2 & 0 & -20 & -46 \\
-\end{array}
+\end{array}$
 ```
 
+- **整块必须包 `$…$`**。导入器的正文渲染只认 `$…$`：裸着写，卷面上会出现红色的 `\begin{array}{c|c}`、`&460W`（`&` 还会被转义成 `&amp;`）。`verify_tex.py` 第 12 项判 FAIL。
+- **单元格里的中文包 `\text{…}`**。数学模式直接吃汉字，KaTeX 报错；纯数值、单位、公式单元格不用包。
 - 列格式用 `c|c` 这类竖线分隔；行之间用 `\\`。
 - 不要写 `\hline`。
 
